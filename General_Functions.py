@@ -92,8 +92,10 @@ class General_Functions:
 
         if optimizer_version:
             labels = torch.as_tensor(labels)
-            same_label = labels[:, None] == labels[None, :]
-            constraint_matrix = torch.where(same_label, 1.0, -1.0)
+            n = labels.shape[0]
+            constraint_matrix = torch.empty((n, n), dtype=torch.int8, device=labels.device)
+            torch.eq(labels[:, None], labels[None, :], out=constraint_matrix.view(torch.bool))
+            constraint_matrix.mul_(2).sub_(1)
             constraint_matrix.fill_diagonal_(0)
             return constraint_matrix
 
@@ -119,4 +121,10 @@ class General_Functions:
 
     def make_sub_matrix(self, matrix, indexes):
         return matrix[indexes][:, indexes]
+
+    def keep_value(self, tensor, value):
+        kept = torch.empty_like(tensor)
+        torch.eq(tensor, value, out=kept)
+        kept.mul_(value)
+        return kept
     
