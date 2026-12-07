@@ -47,9 +47,11 @@ class Objectives:
 		return torch.sum(torch.mul(distance_matrix, sub_constraint_matrix)) / n
 
 	def attraction_force(self, squared_distances, must_link_matrix):
-		return torch.sum(squared_distances * must_link_matrix)
+		n = squared_distances.shape[0]
+		return torch.sum(squared_distances * must_link_matrix) / n
 
 	def repulsion_force(self, squared_distances, cannot_link_matrix):
-		return torch.sum(torch.abs(cannot_link_matrix) / (2 + squared_distances))
+		n = squared_distances.shape[0]
+		return torch.sum(torch.abs(cannot_link_matrix) / (2 + squared_distances)) / n
 
 		
