@@ -288,7 +288,7 @@ class GenericAutoencoder(nn.Module):
 
         return self.latent_data_list, self.labels_list, self.clusters_list
 
-    def train_semi_forces_autoencoder(self, constraint_matrix, semi_lambda):
+    def train_semi_forces_autoencoder(self, constraint_matrix, attraction_lambda, repulsion_lambda):
         self.df_eval = pd.DataFrame(columns=['Rec_Loss','Cl_Loss','Soft_Sil','Accuracy','Purity','Nmi','Ari'])
 
         optimizer = optim.Adam(self.parameters(), lr=self.lr)
@@ -329,14 +329,14 @@ class GenericAutoencoder(nn.Module):
                 attraction_force = self.objectives.attraction_force(squared_distances, must_link_matrix)
                 repulsion_force = self.objectives.repulsion_force(squared_distances, cannot_link_matrix)
 
-                total_loss = rec_loss + self.sil_lambda * clustering_loss + self.entr_lambda * mean_entropy + semi_lambda * (attraction_force + repulsion_force)
+                total_loss = rec_loss + self.sil_lambda * clustering_loss + self.entr_lambda * mean_entropy + attraction_lambda * attraction_force + repulsion_lambda * repulsion_force
 
                 sum_rec_loss += rec_loss.item()
                 sum_clustering_loss += self.sil_lambda * clustering_loss.item()
                 sum_entropy += self.entr_lambda * mean_entropy.item()
                 sum_soft_silhouette += self.sil_lambda * soft_sil.item()
-                sum_attraction_force += semi_lambda * attraction_force.item()
-                sum_repulsion_force += semi_lambda * repulsion_force.item()
+                sum_attraction_force += attraction_lambda * attraction_force.item()
+                sum_repulsion_force += repulsion_lambda * repulsion_force.item()
 
                 optimizer.zero_grad()
                 total_loss.backward()
