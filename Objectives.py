@@ -52,6 +52,6 @@ class Objectives:
 
 	def repulsion_force(self, squared_distances, cannot_link_matrix):
 		n = squared_distances.shape[0]
-		return torch.sum(torch.abs(cannot_link_matrix) / (2 + squared_distances)) / n
+		return torch.sum(torch.abs(cannot_link_matrix) / (2 + squared_distances)) / n # cannot link matrix elements are -1 , so we use abs()
 
 		
