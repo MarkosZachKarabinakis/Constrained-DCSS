@@ -172,6 +172,7 @@ class GenericAutoencoder(nn.Module):
             sum_soft_silhouette = 0
             sum_clustering_loss = 0
             sum_entropy = 0
+            sum_scaled_entropy = 0
 
             self.clusters_list = list()
             self.labels_list = list()
@@ -197,8 +198,9 @@ class GenericAutoencoder(nn.Module):
 
                 sum_rec_loss += rec_loss.item()
                 sum_clustering_loss += self.sil_lambda * clustering_loss.item()
-                sum_entropy += self.entr_lambda * mean_entropy.item()
-                sum_soft_silhouette += self.sil_lambda * soft_sil.item() # markos
+                sum_entropy += mean_entropy.item()
+                sum_scaled_entropy += self.entr_lambda * mean_entropy.item()
+                sum_soft_silhouette += soft_sil.item() # markos
 
 
                 optimizer.zero_grad()
@@ -217,7 +219,9 @@ class GenericAutoencoder(nn.Module):
 
             acc, pur, nmi, ari = self.evaluator.evaluate_model(self.latent_data_list, self.labels_list, self.clusters_list)
             self.df_eval.loc[epoch] = [sum_rec_loss, sum_clustering_loss, sum_soft_silhouette, acc, pur, nmi, ari]
-            print(f'Ep: {epoch} Rec L: {sum_rec_loss:.4f} Cl L: {sum_clustering_loss:.4f} Entropy: {sum_entropy:.4f} SSil: {sum_soft_silhouette:.4f} ACC: {acc:.2f} PUR: {pur:.2f} NMI: {nmi:.2f} ARI: {ari:.2f}')
+            avg_soft_silhouette = sum_soft_silhouette / len(self.dataloader)
+            avg_entropy = sum_entropy / len(self.dataloader)
+            print(f'Ep: {epoch} Rec L: {sum_rec_loss:.4f} Cl L: {sum_clustering_loss:.4f} Entropy: {sum_scaled_entropy:.4f} Avg Entropy: {avg_entropy:.4f} SSil: {sum_soft_silhouette:.4f} Avg SSil: {avg_soft_silhouette:.4f} ACC: {acc:.2f} PUR: {pur:.2f} NMI: {nmi:.2f} ARI: {ari:.2f}')
 
         return self.latent_data_list, self.labels_list, self.clusters_list
 
